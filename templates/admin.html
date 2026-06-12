@@ -1,0 +1,277 @@
+{% extends "layout.html" %}
+
+{% block title %}Admin Panel - SecureAuth{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Admin Header -->
+    <div class="col-12 mb-4">
+        <div class="card bg-gradient-danger border-0 rounded-4 shadow-lg">
+            <div class="card-body p-4 text-white">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="h3 mb-2">
+                            <i class="bi bi-shield-fill me-2"></i>
+                            Admin Panel
+                        </h1>
+                        {% if user %}
+                            <p class="mb-0 opacity-75">
+                                <i class="bi bi-person-check me-1"></i>
+                                Welcome, <span class="fw-bold">{{ user.username }}</span>
+                                <span class="badge bg-light text-dark ms-2">ADMIN</span>
+                            </p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                        <i class="bi bi-shield-fill-check display-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 rounded-4 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-people-fill text-primary display-6 mb-2"></i>
+                <h3 class="mb-0">{{ users|length if users else 0 }}</h3>
+                <small class="text-muted">Total Users</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 rounded-4 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-shield-fill text-danger display-6 mb-2"></i>
+                <h3 class="mb-0">{{ users|selectattr('role','equalto','admin')|list|length if users else 0 }}</h3>
+                <small class="text-muted">Admins</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 rounded-4 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-person-fill text-info display-6 mb-2"></i>
+                <h3 class="mb-0">{{ users|selectattr('role','equalto','user')|list|length if users else 0 }}</h3>
+                <small class="text-muted">Regular Users</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-4">
+        <div class="card border-0 rounded-4 shadow-sm h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-activity text-success display-6 mb-2"></i>
+                <h3 class="mb-0">{{ logs|length if logs else 0 }}</h3>
+                <small class="text-muted">Recent Activities</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management -->
+    <div class="col-12 mb-4">
+        <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-header bg-transparent border-bottom pt-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-people me-2 text-primary"></i>
+                    User Management
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                                <th>Last Login</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if users %}
+                                {% for u in users %}
+                                <tr>
+                                    <td class="fw-bold">{{ u.id }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-circle-sm me-2">
+                                                <span>{{ u.username[0]|upper }}</span>
+                                            </div>
+                                            {{ u.username }}
+                                        </div>
+                                    </td>
+                                    <td>{{ u.email }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'danger' if u.role == 'admin' else 'primary' }} rounded-pill">
+                                            {{ u.role|upper }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if u.is_active %}
+                                            <span class="badge bg-success rounded-pill">
+                                                <i class="bi bi-check-circle me-1"></i>Active
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary rounded-pill">
+                                                <i class="bi bi-x-circle me-1"></i>Inactive
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else 'N/A' }}</td>
+                                    <td>{{ u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else 'Never' }}</td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <button class="btn btn-outline-{{ 'danger' if u.role == 'user' else 'primary' }} toggle-role-btn"
+                                                    data-user-id="{{ u.id }}" data-username="{{ u.username }}"
+                                                    data-current-role="{{ u.role }}">
+                                                <i class="bi bi-{{ 'shield' if u.role == 'admin' else 'person' }}"></i>
+                                            </button>
+                                            <button class="btn btn-outline-{{ 'secondary' if u.is_active else 'success' }} toggle-active-btn"
+                                                    data-user-id="{{ u.id }}" data-username="{{ u.username }}"
+                                                    data-current-status="{{ u.is_active|lower }}">
+                                                <i class="bi bi-{{ 'pause-circle' if u.is_active else 'play-circle' }}"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-4 text-muted">
+                                        <i class="bi bi-people display-6 d-block mb-2"></i>
+                                        No users found
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Logs -->
+    <div class="col-12">
+        <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-header bg-transparent border-bottom pt-3">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-activity me-2 text-success"></i>
+                    Recent Activity Logs
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark sticky-top">
+                            <tr>
+                                <th>Time</th>
+                                <th>User ID</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                                <th>IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if logs %}
+                                {% for log in logs %}
+                                <tr>
+                                    <td class="small text-nowrap">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') if log.timestamp else 'N/A' }}</td>
+                                    <td>{{ log.user_id or 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge bg-info rounded-pill">{{ log.action }}</span>
+                                    </td>
+                                    <td class="small text-muted">{{ log.details or '-' }}</td>
+                                    <td class="small text-muted">{{ log.ip_address or '-' }}</td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">
+                                        <i class="bi bi-activity display-6 d-block mb-2"></i>
+                                        No activity logs found
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Toggle user active status
+    document.querySelectorAll('.toggle-active-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const username = this.dataset.username;
+            
+            if (!confirm(`Toggle active status for ${username}?`)) return;
+            
+            fetch(`/api/users/${userId}/toggle-active`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': getCSRFToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.message) {
+                    location.reload();
+                } else {
+                    alert(data.error || 'Failed to update user status');
+                }
+            })
+            .catch(() => alert('An error occurred'));
+        });
+    });
+
+    // Toggle user role
+    document.querySelectorAll('.toggle-role-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const userId = this.dataset.userId;
+            const username = this.dataset.username;
+            const currentRole = this.dataset.currentRole;
+            const newRole = currentRole === 'admin' ? 'user' : 'admin';
+            
+            if (!confirm(`Change ${username}'s role from ${currentRole} to ${newRole}?`)) return;
+            
+            fetch(`/api/users/${userId}/change-role`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': getCSRFToken()
+                },
+                body: JSON.stringify({ role: newRole })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.message) {
+                    location.reload();
+                } else {
+                    alert(data.error || 'Failed to change role');
+                }
+            })
+            .catch(() => alert('An error occurred'));
+        });
+    });
+
+    // Helper to get CSRF token from cookie
+    function getCSRFToken() {
+        const name = 'csrf_access_token';
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+        return '';
+    }
+</script>
+{% endblock %}

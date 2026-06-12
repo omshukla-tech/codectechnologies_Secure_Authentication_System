@@ -1,0 +1,177 @@
+{% extends "layout.html" %}
+
+{% block title %}Register - SecureAuth{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-header bg-primary text-white text-center py-4 rounded-top-4 border-0">
+                <i class="bi bi-person-plus-fill display-6"></i>
+                <h2 class="h4 mt-2 mb-0">Create Account</h2>
+                <p class="small mb-0 opacity-75">Join SecureAuth today</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Error Messages -->
+                {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        {{ error }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('auth.register') }}" novalidate>
+                    <!-- Username Field -->
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="bi bi-person me-1"></i>Username
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                            <input type="text" class="form-control" id="username" name="username" 
+                                   placeholder="Choose a username" required minlength="3" maxlength="80"
+                                   pattern="[a-zA-Z0-9][a-zA-Z0-9_-]*[a-zA-Z0-9]" autocomplete="username">
+                        </div>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>
+                            3-80 characters. Letters, numbers, underscores, hyphens.
+                        </div>
+                        <div class="invalid-feedback">Please enter a valid username.</div>
+                    </div>
+
+                    <!-- Email Field -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="bi bi-envelope me-1"></i>Email
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   placeholder="you@example.com" required autocomplete="email">
+                        </div>
+                        <div class="invalid-feedback">Please enter a valid email address.</div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">
+                            <i class="bi bi-lock me-1"></i>Password
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="Create a strong password" required minlength="8" maxlength="128"
+                                   autocomplete="new-password">
+                            <button class="btn btn-outline-secondary toggle-password" type="button" 
+                                    data-target="password" title="Show/Hide Password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength mt-2">
+                            <div class="progress" style="height: 4px;">
+                                <div class="progress-bar" id="passwordStrengthBar" role="progressbar" 
+                                     style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <small class="text-muted" id="passwordStrengthText">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Min 8 chars, uppercase, lowercase, number &amp; special char.
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password Field -->
+                    <div class="mb-4">
+                        <label for="confirm_password" class="form-label">
+                            <i class="bi bi-lock me-1"></i>Confirm Password
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" class="form-control" id="confirm_password" 
+                                   name="confirm_password" placeholder="Repeat your password" required 
+                                   minlength="8" maxlength="128" autocomplete="new-password">
+                            <button class="btn btn-outline-secondary toggle-password" type="button" 
+                                    data-target="confirm_password" title="Show/Hide Password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback" id="passwordMatchError">Passwords do not match.</div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="registerBtn">
+                            <i class="bi bi-person-plus me-2"></i>Create Account
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card-footer bg-transparent text-center py-3 rounded-bottom-4 border-top">
+                <p class="mb-0">
+                    Already have an account? 
+                    <a href="{{ url_for('auth.login') }}" class="text-primary fw-bold text-decoration-none">
+                        Sign In <i class="bi bi-arrow-right"></i>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Password strength calculator
+    document.getElementById('password').addEventListener('input', function() {
+        const password = this.value;
+        const bar = document.getElementById('passwordStrengthBar');
+        const text = document.getElementById('passwordStrengthText');
+        let strength = 0;
+        
+        if (password.length >= 8) strength += 25;
+        if (password.match(/[a-z]/)) strength += 15;
+        if (password.match(/[A-Z]/)) strength += 20;
+        if (password.match(/[0-9]/)) strength += 20;
+        if (password.match(/[!@#$%^&*(),.?":{}|<>_\-`~]/)) strength += 20;
+        
+        bar.style.width = strength + '%';
+        
+        if (strength < 40) {
+            bar.className = 'progress-bar bg-danger';
+            text.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Weak password';
+        } else if (strength < 70) {
+            bar.className = 'progress-bar bg-warning';
+            text.innerHTML = '<i class="bi bi-info-circle me-1"></i>Medium password';
+        } else if (strength < 90) {
+            bar.className = 'progress-bar bg-info';
+            text.innerHTML = '<i class="bi bi-check-circle me-1"></i>Strong password';
+        } else {
+            bar.className = 'progress-bar bg-success';
+            text.innerHTML = '<i class="bi bi-shield-check me-1"></i>Very strong password';
+        }
+    });
+
+    // Check password match - visual feedback only, doesn't block submission
+    function checkPasswords() {
+        const password = document.getElementById('password').value;
+        const confirm = document.getElementById('confirm_password').value;
+        const confirmInput = document.getElementById('confirm_password');
+        
+        confirmInput.classList.remove('is-invalid', 'is-valid');
+        
+        if (confirm.length > 0 && password !== confirm) {
+            confirmInput.classList.add('is-invalid');
+        } else if (confirm.length > 0 && password === confirm) {
+            confirmInput.classList.add('is-valid');
+        }
+    }
+
+    document.getElementById('password').addEventListener('input', checkPasswords);
+    document.getElementById('confirm_password').addEventListener('input', checkPasswords);
+    
+    // Run on page load in case of browser autofill
+    window.addEventListener('load', checkPasswords);
+</script>
+{% endblock %}

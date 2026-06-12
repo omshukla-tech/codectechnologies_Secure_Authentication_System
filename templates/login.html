@@ -1,0 +1,126 @@
+{% extends "layout.html" %}
+
+{% block title %}Login - SecureAuth{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-header bg-primary text-white text-center py-4 rounded-top-4 border-0">
+                <i class="bi bi-shield-lock-fill display-6"></i>
+                <h2 class="h4 mt-2 mb-0">Welcome Back</h2>
+                <p class="small mb-0 opacity-75">Sign in to your account</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- Success Messages -->
+                {% if success %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        {{ success }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+
+                <!-- Error Messages -->
+                {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        {{ error }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('auth.login') }}" novalidate>
+                    <!-- Email/Username Field -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">
+                            <i class="bi bi-person me-1"></i>Email or Username
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+                            <input type="text" class="form-control" id="email" name="email" 
+                                   placeholder="Enter your email or username" required autocomplete="username">
+                        </div>
+                        <div class="invalid-feedback">Please enter your email or username.</div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <label for="password" class="form-label">
+                                <i class="bi bi-lock me-1"></i>Password
+                            </label>
+
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="Enter your password" required autocomplete="current-password">
+                            <button class="btn btn-outline-secondary toggle-password" type="button" 
+                                    data-target="password" title="Show/Hide Password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback">Please enter your password.</div>
+                    </div>
+
+                    <!-- Remember Me & Submit -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="remember_me" name="remember_me">
+                            <label class="form-check-label" for="remember_me">
+                                <i class="bi bi-check-circle me-1"></i>Remember Me
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="loginBtn">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card-footer bg-transparent text-center py-3 rounded-bottom-4 border-top">
+                <p class="mb-0">
+                    Don't have an account? 
+                    <a href="{{ url_for('auth.register') }}" class="text-primary fw-bold text-decoration-none">
+                        Create One <i class="bi bi-arrow-right"></i>
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Client-side validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const email = document.getElementById('email');
+        const password = document.getElementById('password');
+        
+        if (!email.value.trim()) {
+            email.classList.add('is-invalid');
+            e.preventDefault();
+            return false;
+        }
+        
+        if (!password.value) {
+            password.classList.add('is-invalid');
+            e.preventDefault();
+            return false;
+        }
+    });
+    
+    // Clear validation on input
+    document.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', function() {
+            this.classList.remove('is-invalid');
+        });
+    });
+</script>
+{% endblock %}
